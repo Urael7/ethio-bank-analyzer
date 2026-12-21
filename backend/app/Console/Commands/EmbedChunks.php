@@ -31,14 +31,22 @@ class EmbedChunks extends Command
         $failed = false;
         DocumentChunk::whereNull('embedding')->select(['id', 'content'])
             ->chunkById((int) $this->option('batch'), function ($chunks) use ($gemini, $bar, &$failed) {
-                try {
-                    $vectors = $gemini->embed($chunks->pluck('content')->all());
-                } catch (Throwable $e) {
-                    $this->newLine();
-                    $this->error($e->getMessage());
-                    $failed = true;
+                $vectors = null;
+                for ($attempt = 1; $attempt <= 5 && $vectors === null; $attempt++) {
+                    try {
+                        $vectors = $gemini->embed($chunks->pluck('content')->all());
+                    } catch (Throwable $e) {
+                        $rateLimited = str_contains($e->getMessage(), '(429)');
+                        if (! $rateLimited || $attempt === 5) {
+                            $this->newLine();
+                            $this->error(mb_substr($e->getMessage(), 0, 200));
+                            $failed = true;
 
-                    return false; // stop; run the command again later to continue
+                            return false; // stop; run the command again later to continue
+                        }
+                        // Free tier: per-minute quota. Wait for the window to reset, then retry.
+                        sleep(65);
+                    }
                 }
                 foreach ($chunks->values() as $i => $chunk) {
                     if (isset($vectors[$i])) {

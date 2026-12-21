@@ -26,6 +26,8 @@ Strict rules:
    e.g. [M:CBE:2023/24] for a figure block or [S3] for a report passage. Use the exact IDs given.
 3. Prefer the <figures> block for amounts, ratios and growth: these were extracted from the audited statements
    and the ratios were computed by the platform. Do not recompute ratios differently.
+   For "which bank is highest / lowest / grew most" questions, read the PRE-COMPUTED RANKINGS section and
+   report its order exactly; when no year is named, give the ranking for every fiscal year available.
 4. Always state the currency (ETB / Birr) and the fiscal year (e.g. FY2023/24, year ended 30 June 2024).
    Write large amounts in a readable way, e.g. "ETB 22.02 billion".
 5. If the sources do not contain the answer, say clearly that the collected reports do not contain that information,

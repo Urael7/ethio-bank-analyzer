@@ -50,7 +50,7 @@ class GeminiClient
      */
     public function generateJson(string $systemPrompt, string $userPrompt, array $schema): array
     {
-        $json = $this->post('models/'.$this->config['model'].':generateContent', [
+        $body = [
             'systemInstruction' => ['parts' => [['text' => $systemPrompt]]],
             'contents' => [['role' => 'user', 'parts' => [['text' => $userPrompt]]]],
             'generationConfig' => [
@@ -58,7 +58,24 @@ class GeminiClient
                 'responseMimeType' => 'application/json',
                 'responseSchema' => $schema,
             ],
-        ]);
+        ];
+        // Try the main model, then the fallbacks: free-tier models are sometimes
+        // overloaded (503) or rate-limited (429) for a short while.
+        $models = array_values(array_unique(array_filter(array_merge(
+            [$this->config['model']],
+            array_map('trim', explode(',', (string) ($this->config['fallback_models'] ?? '')))
+        ))));
+        foreach ($models as $i => $model) {
+            try {
+                $json = $this->post('models/'.$model.':generateContent', $body);
+                break;
+            } catch (RuntimeException $e) {
+                $retryable = preg_match('/\((429|500|503|404)\)/', $e->getMessage());
+                if (! $retryable || $i === count($models) - 1) {
+                    throw $e;
+                }
+            }
+        }
 
         $text = $json['candidates'][0]['content']['parts'][0]['text'] ?? null;
         if ($text === null) {

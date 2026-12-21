@@ -11,7 +11,7 @@ Laravel RAG chatbot powered by Google Gemini.
 | Document extraction | Python 3 + PyMuPDF | `extraction/` |
 | Backend, database, RAG | Laravel 12 (PHP 8.2) + MySQL/MariaDB | `backend/` |
 | Frontend and charts | Next.js 15 (React 19, TypeScript, Tailwind, Recharts) | `frontend/` |
-| AI | Gemini (`gemini-2.5-flash` answers, `gemini-embedding-001` embeddings) | |
+| AI | Gemini (`gemini-3.5-flash-lite` answers, `gemini-embedding-001` embeddings) | |
 
 ## 1. Data collected
 
@@ -78,6 +78,9 @@ in `backend/app/Services/FinancialDataService.php`.
    search is filtered to any banks the question names.
 3. **Ground.** The prompt always includes the structured figures and computed ratios,
    each block with an ID like `[M:CBE:2023/24]`, plus the retrieved passages `[S1]..[S8]`.
+   It also includes **pre-computed rankings** (e.g. net-profit growth per year, highest
+   first), so "which bank is highest / grew most" answers come from code, not from the
+   model doing arithmetic.
 4. **Generate.** Gemini answers with strict rules: use only the given sources, cite IDs,
    state the currency and fiscal year, and say so when the reports do not contain the
    answer (`grounded: false`). Low temperature, JSON schema output.
@@ -85,6 +88,11 @@ in `backend/app/Services/FinancialDataService.php`.
    that were not supplied are dropped. Every question and answer is logged in `chat_logs`.
 
 Without embeddings (or without an API key for search), retrieval falls back to keyword search.
+
+Reliability on the free tier: if the main model is overloaded or rate-limited, the
+backend retries and then falls back to `GEMINI_FALLBACK_MODELS`. `reports:embed` stays
+under the free tier limits (100 embeddings and 30,000 tokens per minute: `--batch=20 --pause=17000`) and
+waits and retries when it is rate-limited.
 
 ## 4. API
 
@@ -125,7 +133,7 @@ php artisan key:generate
 # (only if you did not load the dump)
 php artisan migrate
 php artisan reports:import      # banks, reports, metrics, text chunks
-php artisan reports:embed       # Gemini embeddings (resumable)
+php artisan reports:embed --batch=20 --pause=17000   # Gemini embeddings (resumable, ~45 min on free tier)
 php artisan serve               # http://127.0.0.1:8000
 
 # 3. Frontend
