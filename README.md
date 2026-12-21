@@ -91,8 +91,9 @@ Without embeddings (or without an API key for search), retrieval falls back to k
 
 Reliability on the free tier: if the main model is overloaded or rate-limited, the
 backend retries and then falls back to `GEMINI_FALLBACK_MODELS`. `reports:embed` stays
-under the free tier limits (100 embeddings and 30,000 tokens per minute: `--batch=20 --pause=17000`) and
-waits and retries when it is rate-limited.
+under the free tier limits (100 embeddings and 30,000 tokens per minute: `--batch=20 --pause=17000`),
+waits and retries when it is rate-limited, and stops cleanly at the daily cap of 1,000
+embeddings so it can be resumed the next day.
 
 ## 4. API
 
@@ -114,32 +115,110 @@ Tables: `banks`, `reports`, `financial_metrics` (unique per bank, year and metri
 the source report), `document_chunks` (FULLTEXT index + embedding), and `chat_logs`.
 A full dump is in **`database/ethio_bank.sql`**.
 
-## 6. Setup
+## 6. Run it locally (step by step)
 
-Requirements: PHP 8.2+ with `pdo_mysql` and `zip`, Composer, MySQL/MariaDB, Node 18.18+,
-Python 3.10+ (only if you want to re-run extraction), and a free Gemini API key from
-<https://aistudio.google.com/apikey>.
+No hosting is needed: everything runs on your own machine in about 10 minutes.
+
+### What you need
+
+| Tool | Version | Notes |
+|---|---|---|
+| Git | any | to clone the repo |
+| PHP | 8.2+ | extensions `pdo_mysql`, `mbstring`, `zip`, `fileinfo` |
+| Composer | 2.x | PHP package manager |
+| MySQL or MariaDB | 8.0+ / 10.4+ | on Windows, [XAMPP](https://www.apachefriends.org) provides PHP + MariaDB |
+| Node.js | 18.18+ | includes npm |
+| Gemini API key | free | only for the chatbot: <https://aistudio.google.com/apikey> |
+
+Without a Gemini key the dashboard, charts, tables and PDF links all work;
+only the chatbot shows "not configured".
+
+### Step 1 - Get the code
 
 ```bash
-# 1. Database
-mysql -u root -e "CREATE DATABASE ethio_bank CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-mysql -u root ethio_bank < database/ethio_bank.sql          # fastest: load the dump
+git clone https://github.com/Urael7/ethio-bank-analyzer.git
+cd ethio-bank-analyzer
+```
 
-# 2. Backend
+### Step 2 - Create the database and load the dump
+
+Start MySQL/MariaDB first (XAMPP: click **Start** next to MySQL). Then:
+
+```bash
+mysql -u root -e "CREATE DATABASE ethio_bank CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mysql -u root ethio_bank < database/ethio_bank.sql
+```
+
+The dump already contains everything the app needs: banks, reports, all extracted figures
+and the text chunks. It also holds semantic-search embeddings for 980 of the 3,260 chunks:
+the Gemini free tier allows only 1,000 embeddings per day. The chatbot works fully anyway,
+because search is hybrid and keyword search covers every chunk. To complete the
+embeddings, run `php artisan reports:embed --batch=20 --pause=17000` in `backend/`
+(it is resumable: run it again on later days until it says all chunks are embedded). (XAMPP on Windows: the `mysql` command is in
+`C:\xampp\mysql\bin\`. If your root user has a password, add `-p`.)
+
+### Step 3 - Start the backend (Laravel API)
+
+```bash
 cd backend
 composer install
-cp .env.example .env            # set DB_* and GEMINI_API_KEY
+cp .env.example .env          # Windows PowerShell: copy .env.example .env
 php artisan key:generate
-# (only if you did not load the dump)
-php artisan migrate
-php artisan reports:import      # banks, reports, metrics, text chunks
-php artisan reports:embed --batch=20 --pause=17000   # Gemini embeddings (resumable, ~45 min on free tier)
-php artisan serve               # http://127.0.0.1:8000
+```
 
-# 3. Frontend
-cd ../frontend
+Open `backend/.env` and check/set:
+
+```
+DB_USERNAME=root
+DB_PASSWORD=                  # your MySQL password, empty on a default XAMPP
+GEMINI_API_KEY=your-key-here  # optional, enables the chatbot
+```
+
+Then start it and leave this terminal open:
+
+```bash
+php artisan serve             # http://127.0.0.1:8000
+```
+
+Check: <http://127.0.0.1:8000/api/banks> should return JSON with 4 banks.
+
+### Step 4 - Start the frontend (Next.js)
+
+In a **second** terminal:
+
+```bash
+cd frontend
 npm install
-npm run dev                     # http://localhost:3000 (proxies /api to :8000)
+npm run dev                   # http://localhost:3000
+```
+
+### Step 5 - Open the app
+
+Go to **<http://localhost:3000>**. The dashboard loads; click **Ask AI** (or use the
+chat panel on wide screens) and try one of the example questions. Every answer cites
+its sources; click a source to open the original PDF at that page.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Dashboard shows an error / no data | The backend (Step 3) is not running, or `.env` DB settings are wrong |
+| `SQLSTATE[HY000] [2002]` | MySQL/MariaDB is not started |
+| `could not find driver` | enable `extension=pdo_mysql` in `php.ini` |
+| `composer install` fails on zip | enable `extension=zip` in `php.ini` |
+| Chatbot says "not configured" | set `GEMINI_API_KEY` in `backend/.env`, then restart `php artisan serve` |
+| Chatbot says "try again in a moment" | the free Gemini tier is busy or rate-limited; wait a minute |
+| Backend runs on another port | start the frontend with `BACKEND_URL=http://127.0.0.1:PORT npm run dev` |
+
+### Rebuilding the data from scratch (optional)
+
+Only needed if you do **not** load the dump:
+
+```bash
+cd backend
+php artisan migrate
+php artisan reports:import                          # banks, reports, figures, text chunks
+php artisan reports:embed --batch=20 --pause=17000  # chatbot search index (~45 min on the free tier, resumable)
 ```
 
 Re-running extraction (optional):
