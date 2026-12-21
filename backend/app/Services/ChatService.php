@@ -117,11 +117,15 @@ TXT;
                 /** @var Report $report */
                 $report = $metrics->first()->sourceReport;
                 $pages = $metrics->pluck('source_page')->unique()->sort()->values()->all();
+                // Link to the statement page that holds most of the figures (the main statement),
+                // not to a note page that happens to come first.
+                $counts = $metrics->countBy('source_page');
+                $main = (int) $counts->filter(fn ($n) => $n === $counts->max())->keys()->min();
                 $sources[] = [
                     'id' => $id, 'type' => 'financial_statements',
                     'bank' => $m[1], 'fiscal_year' => $m[2],
-                    'file_name' => $report->file_name, 'page' => $pages[0], 'pages' => $pages,
-                    'pdf_url' => $report->pdfUrl($pages[0]),
+                    'file_name' => $report->file_name, 'page' => $main, 'pages' => $pages,
+                    'pdf_url' => $report->pdfUrl($main),
                     'excerpt' => 'Audited financial statements, pages '.implode(', ', $pages)
                         .($metrics->first()->source_column === 'prior_year_comparative' ? ' (prior-year comparative column)' : ''),
                 ];

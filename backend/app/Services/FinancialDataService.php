@@ -116,14 +116,18 @@ class FinancialDataService
 
         $lines[] = "\nPRE-COMPUTED RANKINGS (highest first; derived from the figures above - cite the [M:...] IDs of the banks you mention):";
         $codes = collect(array_keys($d['values']))->filter(fn ($c) => ! $onlyBanks || in_array($c, $onlyBanks, true));
-        $rank = function (string $title, callable $get, string $mode, ?string $fy = null) use ($codes, $names, &$lines) {
+        // $fy: one fiscal year to cite, or '*' to cite every year of that bank (period totals).
+        $rank = function (string $title, callable $get, string $mode, ?string $fy = null, int $decimals = 2) use ($codes, $names, $d, &$lines) {
+            $cite = fn ($c) => $fy === '*'
+                ? ' ['.collect(array_keys($d['values'][$c]))->map(fn ($y) => "M:{$c}:{$y}")->implode(', ').']'
+                : ($fy ? " [M:{$c}:{$fy}]" : '');
             $rows = $codes->map(fn ($c) => [$c, $get($c)])->filter(fn ($r) => $r[1] !== null)->sortByDesc(fn ($r) => $r[1])->values();
             if ($rows->count() < 2) {
                 return;
             }
             $txt = $rows->map(fn ($r, $i) => ($i + 1).". {$names[$r[0]]} ".($mode !== 'amt'
                 ? ($mode === 'growth' && $r[1] >= 0 ? '+' : '').number_format($r[1] * 100, 2).'%'
-                : 'ETB '.number_format($r[1] / 1e9, 2).' bn').($fy ? " [M:{$r[0]}:{$fy}]" : ''))->implode('; ');
+                : 'ETB '.number_format($r[1] / 1e9, $decimals).' bn').$cite($r[0]))->implode('; ');
             $lines[] = "  - {$title}: {$txt}";
         };
         foreach ($d['years'] as $fy) {
@@ -139,13 +143,13 @@ class FinancialDataService
         }
         $first = reset($d['years']);
         $last = end($d['years']);
-        $rank("Total net profit summed over FY{$first} to FY{$last}", fn ($c) => array_sum(array_map(fn ($y) => $y['net_profit']['value'] ?? 0, $d['values'][$c])), 'amt');
+        $rank("Total net profit summed over FY{$first} to FY{$last}", fn ($c) => array_sum(array_map(fn ($y) => $y['net_profit']['value'] ?? 0, $d['values'][$c])), 'amt', '*', 3);
         $rank("Net profit growth over the whole period FY{$first} to FY{$last}", function ($c) use ($d, $first, $last) {
             $a = $d['values'][$c][$first]['net_profit']['value'] ?? null;
             $b = $d['values'][$c][$last]['net_profit']['value'] ?? null;
 
             return ($a && $b !== null) ? ($b - $a) / abs($a) : null;
-        }, 'growth');
+        }, 'growth', '*');
 
         return implode("\n", $lines);
     }
