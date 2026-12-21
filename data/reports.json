@@ -1,0 +1,118 @@
+{
+  "banks": [
+    {
+      "code": "CBE",
+      "name": "Commercial Bank of Ethiopia",
+      "ownership": "State-owned",
+      "website": "https://combanketh.et"
+    },
+    {
+      "code": "AWASH",
+      "name": "Awash Bank",
+      "ownership": "Private",
+      "website": "https://awashbank.com"
+    },
+    {
+      "code": "BOA",
+      "name": "Bank of Abyssinia",
+      "ownership": "Private",
+      "website": "https://www.bankofabyssinia.com"
+    },
+    {
+      "code": "DASHEN",
+      "name": "Dashen Bank",
+      "ownership": "Private",
+      "website": "https://dashenbanksc.com"
+    }
+  ],
+  "reports": [
+    {
+      "bank": "CBE",
+      "fiscal_year": "2021/22",
+      "period_start": "2021-07-01",
+      "period_end": "2022-06-30",
+      "file": "CBE_FY2021-22.pdf",
+      "source_url": "https://combanketh.et/cbeapi/uploads/CBE_Annual_Report_21_22_103eb627d6.pdf"
+    },
+    {
+      "bank": "CBE",
+      "fiscal_year": "2022/23",
+      "period_start": "2022-07-01",
+      "period_end": "2023-06-30",
+      "file": "CBE_FY2022-23.pdf",
+      "source_url": "https://combanketh.et/cbeapi/uploads/CBE_Annual_Report_22_23_final_3039f17626.pdf"
+    },
+    {
+      "bank": "CBE",
+      "fiscal_year": "2023/24",
+      "period_start": "2023-07-01",
+      "period_end": "2024-06-30",
+      "file": "CBE_FY2023-24.pdf",
+      "source_url": "https://combanketh.et/cbeapi/uploads/CBE_Annaual_Report_For_Web_27832b0bbd.pdf"
+    },
+    {
+      "bank": "AWASH",
+      "fiscal_year": "2021/22",
+      "period_start": "2021-07-01",
+      "period_end": "2022-06-30",
+      "file": "AWASH_FY2021-22.pdf",
+      "source_url": "https://awashbank.com/wp-content/uploads/2022/12/AIB-27th-Annual-Report-2021..22-compressed.pdf"
+    },
+    {
+      "bank": "AWASH",
+      "fiscal_year": "2022/23",
+      "period_start": "2022-07-01",
+      "period_end": "2023-06-30",
+      "file": "AWASH_FY2022-23.pdf",
+      "source_url": "https://awashbank.com/wp-content/uploads/2023/11/AB-28th-Annual-Report-2022-23_compressed.pdf"
+    },
+    {
+      "bank": "AWASH",
+      "fiscal_year": "2023/24",
+      "period_start": "2023-07-01",
+      "period_end": "2024-06-30",
+      "file": "AWASH_FY2023-24.pdf",
+      "source_url": "https://awashbank.com/wp-content/uploads/2024/11/Annual-Report-2023-24_compressed-1.pdf"
+    },
+    {
+      "bank": "BOA",
+      "fiscal_year": "2021/22",
+      "period_start": "2021-07-01",
+      "period_end": "2022-06-30",
+      "file": "BOA_FY2021-22.pdf",
+      "source_url": "https://www.bankofabyssinia.com/download/annual-report-2021-22/"
+    },
+    {
+      "bank": "BOA",
+      "fiscal_year": "2022/23",
+      "period_start": "2022-07-01",
+      "period_end": "2023-06-30",
+      "file": "BOA_FY2022-23.pdf",
+      "source_url": "https://www.bankofabyssinia.com/download/annual-report-2023-24/"
+    },
+    {
+      "bank": "BOA",
+      "fiscal_year": "2023/24",
+      "period_start": "2023-07-01",
+      "period_end": "2024-06-30",
+      "file": "BOA_FY2023-24.pdf",
+      "source_url": "https://www.bankofabyssinia.com/wp-content/uploads/2024/11/BOA-2023-24-ANNUAL-REPORT.pdf"
+    },
+    {
+      "bank": "DASHEN",
+      "fiscal_year": "2022/23",
+      "period_start": "2022-07-01",
+      "period_end": "2023-06-30",
+      "file": "DASHEN_FY2022-23.pdf",
+      "source_url": "https://dashenbanksc.com/wp-content/uploads/DASHEN-BANK-2023-Report-4-Website_2-1.pdf"
+    },
+    {
+      "bank": "DASHEN",
+      "fiscal_year": "2023/24",
+      "period_start": "2023-07-01",
+      "period_end": "2024-06-30",
+      "file": "DASHEN_FY2023-24.pdf",
+      "source_url": "https://dashenbanksc.com/wp-content/uploads/20-x-29-compressed.pdf"
+    }
+  ]
+}

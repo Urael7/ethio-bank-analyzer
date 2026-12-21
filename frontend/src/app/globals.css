@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Markdown answers from the chatbot */
+.prose-chat p { margin: 0 0 0.5rem; }
+.prose-chat ul, .prose-chat ol { margin: 0 0 0.5rem 1.1rem; }
+.prose-chat ul { list-style: disc; }
+.prose-chat ol { list-style: decimal; }
+.prose-chat li { margin: 0.15rem 0; }
+.prose-chat strong { font-weight: 600; color: #111827; }
+.prose-chat table { border-collapse: collapse; margin: 0.25rem 0 0.5rem; font-size: 0.75rem; }
+.prose-chat th, .prose-chat td { border: 1px solid #e5e7eb; padding: 0.2rem 0.4rem; }

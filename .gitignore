@@ -1,0 +1,15 @@
+# Dependencies and build output
+node_modules/
+vendor/
+.next/
+__pycache__/
+
+# Secrets (copy backend/.env.example to backend/.env)
+.env
+.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
